@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { Plus, Edit2, Trash2, UserCheck, UserX, Key } from 'lucide-react';
+import AddUserModal from '../models/AddUserModal';
 
 function UserManagement() {
   const [users, setUsers] = useState([
@@ -24,6 +25,10 @@ function UserManagement() {
 
   const handleResetPassword = (id) => {
     console.log('Reset password for user:', id);
+  };
+
+  const handleAddUser = (newUser) => {
+    setUsers([...users, { id: Date.now(), ...newUser }]);
   };
 
   const getRoleBadgeColor = (role) => {
@@ -135,6 +140,13 @@ function UserManagement() {
           </tbody>
         </table>
       </div>
+
+      {/* Add User Modal */}
+      <AddUserModal
+        isOpen={showModal}
+        onClose={() => setShowModal(false)}
+        onSave={handleAddUser}
+      />
     </div>
   );
 }

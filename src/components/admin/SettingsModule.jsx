@@ -1,9 +1,16 @@
 import { useState } from 'react';
 import { Plus, Edit2, Trash2, Tag, Shirt, Sparkles, DollarSign } from 'lucide-react';
 
+// Import all modals
+import AddCategoryModal from '../models/AddCategoryModal';
+import AddGarmentModal from '../models/AddGarmentModal';
+import AddServiceModal from '../models/AddServiceModal';
+import AddPricingModal from '../models/AddPricingModal';
+
 function SettingsModule() {
   const [activeTab, setActiveTab] = useState('categories');
 
+  // ----- State -----
   const [categories, setCategories] = useState([
     { id: 1, name: 'Shirts', description: 'All types of shirts', isActive: true },
     { id: 2, name: 'Jeans', description: 'Denim wear', isActive: true },
@@ -34,6 +41,34 @@ function SettingsModule() {
     { id: 5, garment: 'Business Suit', service: 'Dry Clean', price: 200 }
   ]);
 
+  // ----- Modal visibility -----
+  const [showCategoryModal, setShowCategoryModal] = useState(false);
+  const [showGarmentModal, setShowGarmentModal] = useState(false);
+  const [showServiceModal, setShowServiceModal] = useState(false);
+  const [showPricingModal, setShowPricingModal] = useState(false);
+
+  // ----- Handlers -----
+  const handleAddCategory = (category) => setCategories([...categories, category]);
+  const handleAddGarment = (garment) => setGarments([...garments, garment]);
+  const handleAddService = (service) => setServices([...services, service]);
+  const handleAddPricing = (item) => setPricing([...pricing, item]);
+
+  const handleDelete = (id, type) => {
+    if (type === 'category') setCategories(categories.filter(c => c.id !== id));
+    if (type === 'garment') setGarments(garments.filter(g => g.id !== id));
+    if (type === 'service') setServices(services.filter(s => s.id !== id));
+    if (type === 'pricing') setPricing(pricing.filter(p => p.id !== id));
+  };
+
+  const toggleStatus = (id, type) => {
+    if (type === 'category')
+      setCategories(categories.map(c => c.id === id ? { ...c, isActive: !c.isActive } : c));
+    else if (type === 'garment')
+      setGarments(garments.map(g => g.id === id ? { ...g, isActive: !g.isActive } : g));
+    else if (type === 'service')
+      setServices(services.map(s => s.id === id ? { ...s, isActive: !s.isActive } : s));
+  };
+
   const tabs = [
     { id: 'categories', label: 'Categories', icon: Tag },
     { id: 'garments', label: 'Garments', icon: Shirt },
@@ -41,30 +76,10 @@ function SettingsModule() {
     { id: 'pricing', label: 'Pricing', icon: DollarSign }
   ];
 
-  const handleDelete = (id, type) => {
-    if (type === 'category') {
-      setCategories(categories.filter(c => c.id !== id));
-    } else if (type === 'garment') {
-      setGarments(garments.filter(g => g.id !== id));
-    } else if (type === 'service') {
-      setServices(services.filter(s => s.id !== id));
-    } else if (type === 'pricing') {
-      setPricing(pricing.filter(p => p.id !== id));
-    }
-  };
-
-  const toggleStatus = (id, type) => {
-    if (type === 'category') {
-      setCategories(categories.map(c => c.id === id ? { ...c, isActive: !c.isActive } : c));
-    } else if (type === 'garment') {
-      setGarments(garments.map(g => g.id === id ? { ...g, isActive: !g.isActive } : g));
-    } else if (type === 'service') {
-      setServices(services.map(s => s.id === id ? { ...s, isActive: !s.isActive } : s));
-    }
-  };
-
+  // ----- Render -----
   return (
     <div className="space-y-6">
+      {/* Tabs */}
       <div className="flex space-x-4 border-b border-gray-200">
         {tabs.map((tab) => {
           const Icon = tab.icon;
@@ -85,13 +100,16 @@ function SettingsModule() {
         })}
       </div>
 
+      {/* Categories */}
       {activeTab === 'categories' && (
         <div>
-          <div className="flex justify-between items-center mb-6">
+          <div className="flex justify-between mb-6">
             <h2 className="text-2xl font-bold text-gray-900">Manage Categories</h2>
-            <button className="flex items-center px-4 py-2 bg-[#4EB5BE] text-white rounded-lg hover:bg-[#3da4ad] transition-colors">
-              <Plus size={20} className="mr-2" />
-              Add Category
+            <button
+              onClick={() => setShowCategoryModal(true)}
+              className="flex items-center px-4 py-2 bg-[#4EB5BE] text-white rounded-lg hover:bg-[#3da4ad]"
+            >
+              <Plus size={20} className="mr-2" /> Add Category
             </button>
           </div>
 
@@ -99,17 +117,17 @@ function SettingsModule() {
             <table className="w-full">
               <thead className="bg-gray-50">
                 <tr>
-                  <th className="px-6 py-3 text-left text-xs font-semibold text-gray-600 uppercase">Category Name</th>
-                  <th className="px-6 py-3 text-left text-xs font-semibold text-gray-600 uppercase">Description</th>
-                  <th className="px-6 py-3 text-left text-xs font-semibold text-gray-600 uppercase">Status</th>
-                  <th className="px-6 py-3 text-left text-xs font-semibold text-gray-600 uppercase">Actions</th>
+                  <th className="px-6 py-3 text-left">Category Name</th>
+                  <th className="px-6 py-3 text-left">Description</th>
+                  <th className="px-6 py-3 text-left">Status</th>
+                  <th className="px-6 py-3 text-left">Actions</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-gray-200">
+              <tbody>
                 {categories.map((category) => (
                   <tr key={category.id} className="hover:bg-gray-50">
-                    <td className="px-6 py-4 text-sm font-medium text-gray-900">{category.name}</td>
-                    <td className="px-6 py-4 text-sm text-gray-600">{category.description}</td>
+                    <td className="px-6 py-4">{category.name}</td>
+                    <td className="px-6 py-4">{category.description}</td>
                     <td className="px-6 py-4">
                       <button
                         onClick={() => toggleStatus(category.id, 'category')}
@@ -141,13 +159,16 @@ function SettingsModule() {
         </div>
       )}
 
+      {/* Garments */}
       {activeTab === 'garments' && (
         <div>
-          <div className="flex justify-between items-center mb-6">
+          <div className="flex justify-between mb-6">
             <h2 className="text-2xl font-bold text-gray-900">Manage Garments</h2>
-            <button className="flex items-center px-4 py-2 bg-[#4EB5BE] text-white rounded-lg hover:bg-[#3da4ad] transition-colors">
-              <Plus size={20} className="mr-2" />
-              Add Garment
+            <button
+              onClick={() => setShowGarmentModal(true)}
+              className="flex items-center px-4 py-2 bg-[#4EB5BE] text-white rounded-lg hover:bg-[#3da4ad]"
+            >
+              <Plus size={20} className="mr-2" /> Add Garment
             </button>
           </div>
 
@@ -155,17 +176,17 @@ function SettingsModule() {
             <table className="w-full">
               <thead className="bg-gray-50">
                 <tr>
-                  <th className="px-6 py-3 text-left text-xs font-semibold text-gray-600 uppercase">Garment Name</th>
-                  <th className="px-6 py-3 text-left text-xs font-semibold text-gray-600 uppercase">Category</th>
-                  <th className="px-6 py-3 text-left text-xs font-semibold text-gray-600 uppercase">Status</th>
-                  <th className="px-6 py-3 text-left text-xs font-semibold text-gray-600 uppercase">Actions</th>
+                  <th className="px-6 py-3 text-left">Garment Name</th>
+                  <th className="px-6 py-3 text-left">Category</th>
+                  <th className="px-6 py-3 text-left">Status</th>
+                  <th className="px-6 py-3 text-left">Actions</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-gray-200">
+              <tbody>
                 {garments.map((garment) => (
                   <tr key={garment.id} className="hover:bg-gray-50">
-                    <td className="px-6 py-4 text-sm font-medium text-gray-900">{garment.name}</td>
-                    <td className="px-6 py-4 text-sm text-gray-600">{garment.category}</td>
+                    <td className="px-6 py-4">{garment.name}</td>
+                    <td className="px-6 py-4">{garment.category}</td>
                     <td className="px-6 py-4">
                       <button
                         onClick={() => toggleStatus(garment.id, 'garment')}
@@ -197,13 +218,16 @@ function SettingsModule() {
         </div>
       )}
 
+      {/* Services */}
       {activeTab === 'services' && (
         <div>
-          <div className="flex justify-between items-center mb-6">
+          <div className="flex justify-between mb-6">
             <h2 className="text-2xl font-bold text-gray-900">Manage Services</h2>
-            <button className="flex items-center px-4 py-2 bg-[#4EB5BE] text-white rounded-lg hover:bg-[#3da4ad] transition-colors">
-              <Plus size={20} className="mr-2" />
-              Add Service
+            <button
+              onClick={() => setShowServiceModal(true)}
+              className="flex items-center px-4 py-2 bg-[#4EB5BE] text-white rounded-lg hover:bg-[#3da4ad]"
+            >
+              <Plus size={20} className="mr-2" /> Add Service
             </button>
           </div>
 
@@ -211,19 +235,19 @@ function SettingsModule() {
             <table className="w-full">
               <thead className="bg-gray-50">
                 <tr>
-                  <th className="px-6 py-3 text-left text-xs font-semibold text-gray-600 uppercase">Service Name</th>
-                  <th className="px-6 py-3 text-left text-xs font-semibold text-gray-600 uppercase">Description</th>
-                  <th className="px-6 py-3 text-left text-xs font-semibold text-gray-600 uppercase">Base Price</th>
-                  <th className="px-6 py-3 text-left text-xs font-semibold text-gray-600 uppercase">Status</th>
-                  <th className="px-6 py-3 text-left text-xs font-semibold text-gray-600 uppercase">Actions</th>
+                  <th className="px-6 py-3 text-left">Service Name</th>
+                  <th className="px-6 py-3 text-left">Description</th>
+                  <th className="px-6 py-3 text-left">Base Price</th>
+                  <th className="px-6 py-3 text-left">Status</th>
+                  <th className="px-6 py-3 text-left">Actions</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-gray-200">
+              <tbody>
                 {services.map((service) => (
                   <tr key={service.id} className="hover:bg-gray-50">
-                    <td className="px-6 py-4 text-sm font-medium text-gray-900">{service.name}</td>
-                    <td className="px-6 py-4 text-sm text-gray-600">{service.description}</td>
-                    <td className="px-6 py-4 text-sm font-semibold text-gray-900">₹{service.basePrice}</td>
+                    <td className="px-6 py-4">{service.name}</td>
+                    <td className="px-6 py-4">{service.description}</td>
+                    <td className="px-6 py-4">₹{service.basePrice}</td>
                     <td className="px-6 py-4">
                       <button
                         onClick={() => toggleStatus(service.id, 'service')}
@@ -255,13 +279,16 @@ function SettingsModule() {
         </div>
       )}
 
+      {/* Pricing */}
       {activeTab === 'pricing' && (
         <div>
-          <div className="flex justify-between items-center mb-6">
+          <div className="flex justify-between mb-6">
             <h2 className="text-2xl font-bold text-gray-900">Manage Pricing</h2>
-            <button className="flex items-center px-4 py-2 bg-[#4EB5BE] text-white rounded-lg hover:bg-[#3da4ad] transition-colors">
-              <Plus size={20} className="mr-2" />
-              Add Pricing
+            <button
+              onClick={() => setShowPricingModal(true)}
+              className="flex items-center px-4 py-2 bg-[#4EB5BE] text-white rounded-lg hover:bg-[#3da4ad]"
+            >
+              <Plus size={20} className="mr-2" /> Add Pricing
             </button>
           </div>
 
@@ -269,18 +296,18 @@ function SettingsModule() {
             <table className="w-full">
               <thead className="bg-gray-50">
                 <tr>
-                  <th className="px-6 py-3 text-left text-xs font-semibold text-gray-600 uppercase">Garment</th>
-                  <th className="px-6 py-3 text-left text-xs font-semibold text-gray-600 uppercase">Service</th>
-                  <th className="px-6 py-3 text-left text-xs font-semibold text-gray-600 uppercase">Price</th>
-                  <th className="px-6 py-3 text-left text-xs font-semibold text-gray-600 uppercase">Actions</th>
+                  <th className="px-6 py-3 text-left">Garment</th>
+                  <th className="px-6 py-3 text-left">Service</th>
+                  <th className="px-6 py-3 text-left">Price</th>
+                  <th className="px-6 py-3 text-left">Actions</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-gray-200">
+              <tbody>
                 {pricing.map((item) => (
                   <tr key={item.id} className="hover:bg-gray-50">
-                    <td className="px-6 py-4 text-sm font-medium text-gray-900">{item.garment}</td>
-                    <td className="px-6 py-4 text-sm text-gray-600">{item.service}</td>
-                    <td className="px-6 py-4 text-sm font-semibold text-[#4EB5BE]">₹{item.price}</td>
+                    <td className="px-6 py-4">{item.garment}</td>
+                    <td className="px-6 py-4">{item.service}</td>
+                    <td className="px-6 py-4 text-[#4EB5BE] font-semibold">₹{item.price}</td>
                     <td className="px-6 py-4">
                       <div className="flex space-x-2">
                         <button className="p-2 text-blue-600 hover:bg-blue-50 rounded">
@@ -301,6 +328,31 @@ function SettingsModule() {
           </div>
         </div>
       )}
+
+      {/* Modals */}
+      <AddCategoryModal
+        isOpen={showCategoryModal}
+        onClose={() => setShowCategoryModal(false)}
+        onAdd={handleAddCategory}
+      />
+      <AddGarmentModal
+        isOpen={showGarmentModal}
+        onClose={() => setShowGarmentModal(false)}
+        onAdd={handleAddGarment}
+        categories={categories}
+      />
+      <AddServiceModal
+        isOpen={showServiceModal}
+        onClose={() => setShowServiceModal(false)}
+        onAdd={handleAddService}
+      />
+      <AddPricingModal
+        isOpen={showPricingModal}
+        onClose={() => setShowPricingModal(false)}
+        onAdd={handleAddPricing}
+        garments={garments}
+        services={services}
+      />
     </div>
   );
 }
